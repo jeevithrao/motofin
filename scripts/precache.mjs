@@ -1,0 +1,2 @@
+import {readdir,readFile,writeFile} from 'node:fs/promises';
+async function walk(dir){const entries=await readdir(dir,{withFileTypes:true});return (await Promise.all(entries.map(e=>e.isDirectory()?walk(`${dir}/${e.name}`):`${dir}/${e.name}`))).flat();}const files=(await walk('out')).filter(x=>!x.endsWith('sw.js')).map(x=>'/'+x.slice(4));const sw=await readFile('out/sw.js','utf8');await writeFile('out/sw.js',sw.replace("['/','/manifest.webmanifest','/icon-192.png','/icon-512.png']",JSON.stringify(['/',...files])));
